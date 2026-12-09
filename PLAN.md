@@ -58,7 +58,7 @@ M odbiorów. Cały system kręci się wokół tych trzech ograniczeń.
 **Backend**
 - PHP 8.4, Laravel 13.x
 - PostgreSQL 18
-- JWT — `php-open-source-saver/jwt-auth` (gdyby nie było zgodne z Laravel 13: własny guard na `firebase/php-jwt`)
+- JWT — `php-open-source-saver/jwt-auth` 2.10 (deklaruje `illuminate/support: ^12|^13` — sprawdzone 9 XII 2026)
 - `darkaonline/l5-swagger` — OpenAPI 3 z adnotacji
 - `pragmarx/google2fa` + `bacon/bacon-qr-code` — TOTP
 - `intervention/image` — miniatury i walidacja obrazków
@@ -397,7 +397,7 @@ seedery z dużą liczbą rekordów • `novalidate` we wszystkich formularzach �
 
 | Ryzyko | Reakcja |
 |---|---|
-| `jwt-auth` może nie mieć wydania pod Laravel 13 | własny guard na `firebase/php-jwt` (ok. 150 linii) — decyzja w pierwszym tygodniu. Sam framework w wersji 13.46 jest już postawiony i działa |
+| ~~Brak wydania `jwt-auth` pod Laravel 13~~ **nieaktualne** | Sprawdzone 9 XII 2026: `php-open-source-saver/jwt-auth` 2.10 i `tymon/jwt-auth` 2.3.1 deklaruja wsparcie Laravela 13. Bierzemy pierwszy, wlasny guard niepotrzebny |
 | Projekt nie uruchomi się w sali | co tydzień test na czystym klonie i `docker compose up --build`, bez plików spoza repo |
 | Wyścig przy rezerwacji ostatniego tortu | transakcja + `lockForUpdate` na `daily_capacities` i `pickup_slots`, test dwoma równoległymi żądaniami |
 | Rozjazd kontraktu API między backendem a frontem | Swagger jako źródło prawdy, generowanie modeli TS z OpenAPI |
