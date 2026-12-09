@@ -1,25 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Dane startowe calej aplikacji.
+ *
+ * Kolejnosc ma znaczenie: zamowienia potrzebuja katalogu i terminow,
+ * opinie potrzebuja odebranych zamowien.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            SettingsSeeder::class,
+            UserSeeder::class,
+            CatalogSeeder::class,
+            PickupSeeder::class,
+            CapacitySeeder::class,
+            CouponSeeder::class,
+            OrderSeeder::class,
+            ReviewSeeder::class,
+            FavoriteSeeder::class,
         ]);
+
+        $this->command?->newLine();
+        $this->command?->info('Konta do logowania (haslo: '.UserSeeder::PASSWORD.')');
+        $this->command?->line('  admin@cukiernia.test     - administrator');
+        $this->command?->line('  obsluga@cukiernia.test   - obsluga cukierni');
+        $this->command?->line('  klient@cukiernia.test    - klient');
     }
 }
