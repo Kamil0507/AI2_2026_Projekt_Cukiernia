@@ -72,9 +72,9 @@ Po starcie:
 Zatrzymanie: `docker compose down`. Reset bazy: `docker compose down -v`.
 
 Przykładowi użytkownicy aplikacji:
-* administrator: _do uzupełnienia po seederach_
-* obsługa cukierni: _do uzupełnienia po seederach_
-* klient: _do uzupełnienia po seederach_
+* administrator: admin@cukiernia.test / haslo1234
+* obsługa cukierni: obsluga@cukiernia.test / haslo1234
+* klient: klient@cukiernia.test / haslo1234
 
 ## Widoki
 
