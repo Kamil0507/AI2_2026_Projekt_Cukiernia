@@ -292,7 +292,7 @@ GET    /admin/reports/slots        GET  /admin/reports/sales.pdf
 Każdy ma **pełny CRUD jednego zasobu w trybie full-stack** (migracja + model + policy + kontroler +
 walidacja + Swagger + widoki Angulara) oraz dokumentację swoich endpointów.
 
-### Osoba 1 — **lider** · Konta, bezpieczeństwo, infrastruktura
+### Osoba 1 — Konta, bezpieczeństwo, infrastruktura
 - pełna obsługa **CRUD zasobu `users`** w panelu admina (lista z SFWP, blokowanie konta, zmiana roli),
 - uwierzytelnianie i autoryzacja tokenami JWT; role `admin` / `staff` / `customer`, policies i middleware,
 - rejestracja i logowanie użytkowników, panel użytkownika z zarządzaniem swoimi danymi i avatarem,
