@@ -397,8 +397,71 @@ seedery z dużą liczbą rekordów • `novalidate` we wszystkich formularzach �
 
 | Ryzyko | Reakcja |
 |---|---|
-| `jwt-auth` może nie mieć wydania pod Laravel 13 | własny guard na `firebase/php-jwt` (ok. 150 linii) — decyzja w pierwszym tygodniu |
+| `jwt-auth` może nie mieć wydania pod Laravel 13 | własny guard na `firebase/php-jwt` (ok. 150 linii) — decyzja w pierwszym tygodniu. Laravel 13.17 jest sprawdzony w projekcie rodzinna |
 | Projekt nie uruchomi się w sali | co tydzień test na czystym klonie i `docker compose up --build`, bez plików spoza repo |
 | Wyścig przy rezerwacji ostatniego tortu | transakcja + `lockForUpdate` na `daily_capacities` i `pickup_slots`, test dwoma równoległymi żądaniami |
 | Rozjazd kontraktu API między backendem a frontem | Swagger jako źródło prawdy, generowanie modeli TS z OpenAPI |
 | Zakres zbyt duży | priorytet: katalog → koszyk → checkout → panele → statystyki. Czat i mapa OSM to opcje „jeśli zostanie czas" |
+
+---
+
+## 11. Co bierzemy z projektu „rodzinna"
+
+Projekt `C:\Users\creospace\Desktop\rodzinna` to **Laravel 13.17 + Filament 5 + Spatie Media Library** —
+CMS strony firmowej z panelem administracyjnym. Przeglądnięty 9 XII 2026.
+
+### Decyzja architektoniczna: bierzemy wzorce, nie Filamenta
+
+Filament to panel renderowany po stronie serwera (Blade + Livewire). Nasz przedmiot wymaga, żeby
+**SPA w Angularze korzystała z zasobów przez REST API** — panel Filamenta omijałby API w całości.
+Dodatkowo kryteria oceny frontendu (SFWP po stronie frontu, motywy, widoki błędów HTTP, stany
+ładowania, wykresy) dotyczą właśnie paneli. Panel admina i panel cukiernika budujemy więc
+**w Angularze na naszym API**, a z „rodzinnej" przenosimy rozwiązania i konwencje.
+
+Pomijamy: `app/Blocks/`, `app/Cms/Blocks/`, `app/Cms/Library/` (edytor bloków — odpowiednik ACF),
+SEO, przekierowania, menu, sitemap, robots, frontend w Blade.
+
+### Bierzemy wprost
+
+| Z „rodzinnej" | Gdzie u nas | Dlaczego |
+|---|---|---|
+| `UserRole` jako enum z metodami (`isAdmin()`, `managesConfiguration()`) | `App\Enums\UserRole` + `OrderStatus`, `PaymentStatus` | rola w kodzie, nie magiczny string; `label()`/`color()` wystawiamy w API Resource, Angular rysuje z tego badge |
+| `UserPolicy` — nie usuniesz siebie ani ostatniego administratora | `UserPolicy` + analogicznie `OrderPolicy`, `ReviewPolicy` | wprost punkt „brak błędów kontroli dostępu"; te dwa zabezpieczenia to gotowy przypadek testowy |
+| `StoreImageDimensions` — zapis `width`/`height` przy uploadzie | serwis obrazków produktów | pozwala wysłać wymiary w API, a Angularowi ustawić `width`/`height` na `<img>` → **oryginalne proporcje bez skakania układu**. Wprost wymóg prowadzącego |
+| `ImageData` — readonly DTO z `url`, `alt`, `width`, `height`, `webpSources`, `fullUrl` | `ProductImageResource` | dokładnie to, co ma zwracać API Resource; konwersje (thumb/medium/large, webp) liczone raz przy wgraniu |
+| Spatie Media Library + kolekcje i konwersje w modelu | `products`, `categories`, avatary | sprawdzone w tym projekcie, zdejmuje z nas miniatury i walidację MIME |
+| `SettingsRepository` + `SiteSettings` (jeden wiersz JSON → typowany readonly DTO z domyślnymi wartościami) | tabela `settings` | literówka w nazwie ustawienia jest błędem typu, a nie cichym nullem; świeża instalacja działa przed pierwszym wejściem do panelu — ważne przy demo w sali |
+| `CmsCache` — unieważnianie stemplem wersji zamiast tagów | cache katalogu i ustawień | tagi nie działają na sterownikach `file`/`database`; prosty licznik wersji wystarcza |
+| `declare(strict_types=1)`, klasy `final`, readonly DTO, promocja właściwości w konstruktorze, typy zwrotne, PHPDoc z kształtami tablic, cast `encrypted` na sekrecie TOTP | cały backend | przy czterech osobach spójna konwencja jest ważniejsza niż gust pojedynczej osoby |
+| `pint.json`, `.editorconfig`, `.gitattributes` | kopiujemy do repo | jeden format, zero commitów „zmienił się cały plik" |
+| Skrypt `composer setup` (install → .env → key → migrate → npm install → build) | baza dla `start.bat` i `Dockerfile` | |
+
+### Bierzemy jako specyfikację interfejsu (przepisujemy do Angulara)
+
+Tabele Filamenta w „rodzinnej" to gotowy opis tego, jak mają wyglądać nasze listy w panelu:
+
+- kolumna z **drugą linią opisu** (nazwisko, a pod nim e-mail) zamiast dwóch osobnych kolumn,
+- **badge** dla wartości z enuma, kolor z enuma (`OrderStatus::color()`),
+- **ikona boolean z tooltipem** (np. „2FA włączone" → u nas „opłacone", „odebrane"),
+- kolumny **przełączalne** (`toggleable`) — użytkownik decyduje, co widzi,
+- filtry: **select** dla enuma, **ternary** dla pola nullable z datą (`read_at` → u nas `picked_up_at`),
+- **domyślne sortowanie** ustawione sensownie dla każdej listy,
+- akcje w wierszu + **akcje masowe**, plus szybka akcja kontekstowa
+  (`Oznacz jako przeczytane` → u nas `Oznacz jako gotowe do odbioru`),
+- **wyróżnienie nieprzeczytanych** pogrubieniem — u nas nowe zamówienia w kolejce,
+- **grupy w menu bocznym**: u nich „Treść strony / Skrzynka / Ustawienia",
+  u nas **„Sprzedaż / Katalog / Produkcja / Ustawienia"**.
+
+Ekran `Submissions` (zgłoszenia z formularza: nieprzeczytane pogrubione, `read_at`, filtr ternary,
+podgląd, szybkie oznaczenie) to niemal gotowy wzór **kolejki zamówień** — ta sama mechanika,
+tylko zamiast dwóch stanów mamy maszynę stanów z §5.
+
+### Co to zmienia w planie
+
+- **Ryzyko z `jwt-auth` zostaje, ale ryzyko Laravela 13 znika** — „rodzinna" działa na 13.17,
+  więc framework w tej wersji jest sprawdzony.
+- TOTP: Filament 5 trzyma sekret z castem `encrypted` i dokłada **kody odzyskiwania**.
+  Nasz własny TOTP (pragmarx/google2fa) robimy tak samo — szyfrowany sekret, a kody odzyskiwania
+  jako dodatek ponad wymagania.
+- Osoba 2 (katalog) zaczyna od przeniesienia obsługi mediów — to najbardziej gotowy
+  do przeszczepu fragment „rodzinnej".
