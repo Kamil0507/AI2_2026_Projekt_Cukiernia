@@ -1,0 +1,49 @@
+/*
+ * Motywy aplikacji.
+ *
+ * Kolory sa wylacznie tutaj, jako zmienne CSS. Komponenty siegaja po
+ * var(--nazwa) i nie wiedza, ktory motyw jest wlaczony - dzieki temu
+ * przelaczenie nie wymaga zadnej logiki w komponencie.
+ *
+ * data-theme na <html> ustawia ThemeService.
+ */
+
+:root,
+:root[data-theme='light'] {
+  --bg: #fbf7f2;
+  --surface: #ffffff;
+  --surface-raised: #fffdfa;
+  --border: #e5ded5;
+  --text: #241c16;
+  --text-muted: #7a6a5c;
+  --accent: #b5651d;
+  --danger: #b3261e;
+}
+
+:root[data-theme='dark'] {
+  --bg: #17120f;
+  --surface: #1f1916;
+  --surface-raised: #272019;
+  --border: #3a2f27;
+  --text: #f2ece6;
+  --text-muted: #a89685;
+  --accent: #e0914a;
+  --danger: #f2b8b5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+}

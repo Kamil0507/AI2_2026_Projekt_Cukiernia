@@ -52,3 +52,6 @@ desktop.ini
 
 # --- Narzedzia AI / sesje ---
 .claude/settings.local.json
+
+# Nadpisania portow dla docker compose (lokalne)
+/.env

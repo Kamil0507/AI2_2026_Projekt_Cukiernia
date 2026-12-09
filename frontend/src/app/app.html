@@ -1,0 +1,36 @@
+<header class="topbar">
+  <span class="brand">Cukiernia</span>
+
+  <button type="button" class="theme-toggle" (click)="theme.toggle()">
+    {{ theme.theme() === 'dark' ? 'Motyw jasny' : 'Motyw ciemny' }}
+  </button>
+</header>
+
+<main class="shell">
+  <h1>System zamowien z odbiorem osobistym</h1>
+  <p class="lead">Szkielet projektu. Ponizej stan polaczenia z backendem.</p>
+
+  @if (loading()) {
+    <p class="status status--pending" role="status" aria-live="polite">
+      Sprawdzam polaczenie z API...
+    </p>
+  } @else if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  } @else if (health(); as state) {
+    <dl class="status status--ok">
+      <dt>API</dt>
+      <dd>{{ state.status }}</dd>
+
+      <dt>Baza danych</dt>
+      <dd>{{ state.database === 'up' ? 'polaczona' : 'brak polaczenia' }}</dd>
+
+      <dt>Aplikacja</dt>
+      <dd>{{ state.app }}</dd>
+
+      <dt>Czas serwera</dt>
+      <dd>{{ state.time }}</dd>
+    </dl>
+  }
+
+  <router-outlet />
+</main>

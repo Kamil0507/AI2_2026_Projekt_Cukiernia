@@ -1,0 +1,29 @@
+# Kontekst budowania ma zawierac wylacznie zrodla.
+#
+# node_modules i vendor zainstalowane na Windowsie sa dla kontenera
+# bezuzyteczne (inne binaria), a dowiazania w node_modules/.bin
+# wrecz wywracaja budowanie obrazu.
+
+.git
+.gitignore
+.gitattributes
+
+**/node_modules
+**/vendor
+
+backend/.env
+backend/storage/app/public/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/bootstrap/cache/*
+backend/public/storage
+
+frontend/.angular
+frontend/dist
+frontend/.vscode
+
+wymagania
+*.pdf
+PLAN.md
